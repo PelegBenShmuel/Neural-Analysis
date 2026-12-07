@@ -213,7 +213,7 @@ def main():
         else:
             rat = a
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/FR After Sleep Epoch"
     os.makedirs(nas_dir, exist_ok=True)
 
     if replot:

@@ -67,7 +67,7 @@ X_MODES = {
 
 
 def load_x_per_rat(x_mode):
-    xlsx_path = f"{NAS_PELEG}/CrossRatAnalysis/SleepCharacteristics.xlsx"
+    xlsx_path = f"{NAS_PELEG}/CrossRatAnalysis/Sleep/SleepCharacteristics.xlsx"
     wb = openpyxl.load_workbook(xlsx_path, data_only=True, read_only=True)
     ws = wb['Per Rat']
     rows = list(ws.iter_rows(values_only=True))

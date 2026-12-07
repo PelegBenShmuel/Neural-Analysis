@@ -40,7 +40,7 @@ def main():
         if a.startswith('--epoch-min='):
             epoch_min = float(a.split('=')[1])
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/FR After Sleep Epoch"
 
     per_rat_region_points = {}  # rat -> region -> sorted [(epoch_index, pct_change)]
     for rat in RAT_KEYS:

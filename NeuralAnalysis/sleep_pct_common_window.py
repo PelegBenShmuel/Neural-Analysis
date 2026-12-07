@@ -102,7 +102,7 @@ def main():
         ax.spines[spine].set_color(GRIDLINE)
     fig.tight_layout()
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Sleep"
     local_path = "/tmp/SleepPct_CommonWindow_ExperimentVsControl.png"
     plt.savefig(local_path, dpi=150, facecolor=SURFACE, bbox_inches='tight')
     print(f"\nWrote {local_path}")

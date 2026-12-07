@@ -94,7 +94,7 @@ def main():
                  'sleep_hours': ms23_window_hours * ms23_pct_asleep / 100,
                  'pct_asleep': ms23_pct_asleep, 'AI': 1 - ms23_after / ms23_before})
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Drinking & Aversion Index"
     os.makedirs(nas_dir, exist_ok=True)
 
     # One plot per group (Peleg's request, 2026-11-29), each with its own

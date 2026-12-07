@@ -79,7 +79,7 @@ def main():
     ws2.column_dimensions['D'].width = 18
     ws2.column_dimensions['E'].width = 20
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Sleep"
     os.makedirs(nas_dir, exist_ok=True)
     local_xlsx = "/tmp/SleepEpochs_AllRats.xlsx"
     wb.save(local_xlsx)

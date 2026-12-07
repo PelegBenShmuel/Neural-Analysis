@@ -103,7 +103,7 @@ def main():
     wb.save(local_xlsx)
     print(f"Wrote {local_xlsx}")
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Sleep"
     os.makedirs(nas_dir, exist_ok=True)
     copy_to_share_safely(local_xlsx, nas_dir)
     print(f"Copied to {nas_dir}/")

@@ -91,7 +91,7 @@ DATA = {
 
 
 def main():
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Drinking & Aversion Index"
     os.makedirs(nas_dir, exist_ok=True)
 
     wb = openpyxl.Workbook()

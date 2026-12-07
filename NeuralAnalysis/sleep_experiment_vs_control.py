@@ -129,7 +129,7 @@ def main():
     local_path = "/tmp/SleepCharacteristics_ExperimentVsControl.png"
     plt.savefig(local_path, dpi=150, facecolor=SURFACE, bbox_inches='tight')
     print(f"\nWrote {local_path}")
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Sleep"
     os.makedirs(nas_dir, exist_ok=True)
     copy_to_share_safely(local_path, nas_dir)
     print(f"Copied to {nas_dir}/")

@@ -69,7 +69,7 @@ def main():
                  fontsize=14, color=PRIMARY_INK, y=1.07, x=0.01, ha='left', fontweight='medium')
     fig.tight_layout()
 
-    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis"
+    nas_dir = f"{NAS_PELEG}/CrossRatAnalysis/Sleep"
     os.makedirs(nas_dir, exist_ok=True)
     local_png = "/tmp/SleepEpochDuration_Distribution_AllRats.png"
     plt.savefig(local_png, dpi=150, facecolor=SURFACE, bbox_inches='tight')
