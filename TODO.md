@@ -10,15 +10,21 @@ let status live only in chat.
       currently unavailable per Anan Moran. Unblocks: any within-unit
       before/after-CTA GC comparison. Re-check status periodically; this is the
       single biggest constraint on the project's scope right now.
-- [ ] **MS25: which Kilosort output is the real final one** — two sibling
-      folders on `Z:\Mai\MS25\MS25_hab3toExt_g0\` (`kilosort3_0_inf_mai`, 49
-      good units; `kilosort4_1_23h_to_end_stock`, 129 good units) both carry
-      Mai's finalized-curation markers (`good_units.csv`/
-      `good_units_info.json`/`taste_events_full.json`/`analysis/`), unlike
-      every other rat where exactly one sibling folder had them. Peleg is
-      asking Mai (2026-10-20). Once resolved, mirror the chosen one to
-      `Z:\Peleg\MS25\MS25_Spike_Sorted_Data\` the same way the other 11 rats
-      were done (see "Done" below).
+- [x] ~~MS25: which Kilosort output is the real final one~~ — resolved
+      2026-11-05 via Mai/Alina's own `sessions.py`: `kilosort4_1_23h_to_end_stock`
+      (129 units) is the real one, not the 49-unit alternative. Mirrored to
+      `Z:\Peleg\MS25\MS25_Spike_Sorted_Data\` and added to `ANIMALS` with
+      PROVISIONAL `gc_bounds_um` (Mai's own file marks it `provisional=True`).
+      See "Done" below (cross-rat Fano factor matrix effort).
+- [ ] **MS23: Experiment/Control group assignment unknown** — found
+      2026-11-29 while building the Aversion Index: `np_data.xlsx`'s own
+      `group` column for MS23 reads "Group not assigned yet (per
+      LAB_NOTES.md)". MS23 has full usable sleep/drinking/AI data otherwise
+      (AI=0.556, sleep=53.3% of the common window) — only the group label is
+      missing from the lab's own records. Every script touching MS23 must
+      special-case it as Unassigned, never default it to 'Experiment'. Ask
+      Mai/Anan. (Separate from MS23's older, still-open exclusion from the
+      neural/Fano matrices for having no `gc_bounds_um`.)
 
 ## Data inventory & organization (MS08 / MS09 / MS11 only)
 
@@ -452,6 +458,25 @@ Still open from this effort:
       `step11_make_xlsx.py`, in Claude's session scratchpad, not the repo).
       That's a real gap relative to this project's no-per-animal-duplication
       norm; needed before running it on MS09 or re-running it on MS08.
+- [ ] **Statistically synthesize `fr_after_sleep_epoch` across rats** — the
+      per-rat and combined (`fr_after_sleep_epoch_combined.py`) plots exist
+      for all 10 rats (2026-12-01, see "Done" below) but haven't been
+      reduced to an actual cross-rat verdict yet: is there a consistent
+      direction/magnitude of FR change in the minute after waking from a
+      real sleep epoch, does it differ Experiment vs. Control, does it scale
+      with epoch duration or how early/late post-LiCl the epoch falls? This
+      is currently the most direct existing test of the project's core
+      hypothesis question — worth prioritizing.
+- [ ] **Anan's meeting ask #5 (2026-11-08): align analysis by a required
+      continuous-sleep duration, not a fixed pre-block window** — still not
+      built as originally specified (see `project_anan_meeting_2026_11_08`
+      memory). The 2026-11-29/12-01 ground-truth sleep-epoch work
+      (`sleep_epoch_detection.py` + `fr_after_sleep_epoch.py`) answers the
+      same underlying concern in a different, arguably cleaner way (real
+      epochs, no window/threshold at all, aligned on epoch end rather than
+      block start) — confirm with Peleg/Anan whether this counts as having
+      addressed #5, or whether the literal block-aligned version is still
+      wanted alongside it.
 
 ## Under consideration
 
@@ -1026,3 +1051,198 @@ Still open from this effort:
     "Window Compare Wilcoxon" sheet in `FanoFactorTotal.xlsx`.
   - Full detail and the complete results table: see
     `project_cross_rat_fano_matrix_2026_11` memory.
+- [x] **Anan Moran's 2026-11-08 meeting follow-ups, done 2026-11-09/10**
+      (items 1-4 of 5; see "Under consideration" above for item 5's status):
+  - **#1 Firing rate** and **#2 Coefficient of Variation**: new
+    `firing_rate_total.py` / `coefficient_of_variation_total.py`, built by
+    mirroring `fano_factor_total.py`'s structure. `FiringRateTotal.xlsx` /
+    `CoefficientOfVariationTotal.xlsx` now exist with the same 802
+    Experiment + 277 Control rows as the Fano matrix.
+  - **#3 Drop low-neuron rats from plots**: refined from a static
+    "<=12 units" exclusion list to a dynamic **>=15 units per region**
+    threshold (`MIN_UNITS_TO_DISPLAY` in `plot_metric_block_trend.py`) — a
+    rat can be excluded from a GC plot but still shown in S1 if it clears
+    15 there.
+  - **#4 Normalize to a common baseline**: `--normalize` flag added
+    (% of each rat's own Block 1 mean) to the block-trend plots, with a
+    dashed y=100 reference line.
+  - **Folder reorg**: `Z:\Peleg\CrossRatAnalysis\` split into
+    `Fano Factor\` / `Firing Rate\` / `Coefficient of Variation\`
+    subfolders, each metric script using its own `CROSS_RAT_<METRIC>_DIR`
+    constant.
+  - **#5 (align by continuous-sleep duration) still not built as asked** —
+    see the "Under consideration" item above; the 2026-11-29/12-01
+    sleep-epoch work addresses the same concern differently.
+- [x] **2026-11-17 session — x-axis fix, FR/CV sleep-sheet parity, Window
+      Diff Trajectory, slide deck.** Fixed a left-margin gap on the 11
+      currently-active cross-rat plots (`ax.margins(x=0)`). Gave
+      `FiringRateTotal.xlsx`/`CoefficientOfVariationTotal.xlsx` the same
+      "Sleep Experiment"/"Sleep Control" sheets Fano already had, via a new
+      `metric_sleep_window_to_xlsx.py` that preserves other sheets instead
+      of rebuilding the workbook from scratch. New standing rule adopted:
+      **always save underlying calc data, not just the plot** (see
+      `feedback_save_underlying_data` memory) — `metric_sleep_trajectory.py`
+      now exports a "Sleep Trajectory" sheet. **MS14 sleep-fragmentation
+      finding**: MS14's total sleep (10.66h/47%) is nearly identical to
+      MS09's, but its *fragmented* sleep means far fewer 30min windows
+      clear the 25min-asleep threshold (2.9% of slid positions vs MS09's
+      10.3%) — window count reflects fragmentation, not sleep amount. Built
+      **Window Diff Trajectory** (`metric_window_diff_trajectory.py`,
+      real-time x-axis, one line per rat = fixed-minus-sleep-window value
+      per block) to address a time-confound Peleg flagged in the plain
+      Sleep Trajectory plot. `<Metric>Total.xlsx` now has 7 sheets across
+      all 3 metrics. Built a 7-slide English deck for presenting to Anan —
+      see `reference_cross_rat_slide_deck` memory for the link.
+- [x] **2026-11-19 session — GC/S1 split extended, window-sleep-fraction
+      plot, sleep-vs-neural correlations, two real plotting bugs fixed.**
+      Extended the GC/S1-population-separation rule (`feedback_gc_s1_separation`)
+      to every per-rat single-neuron Analysis script. Clarified a real
+      naming trap: two unrelated "sleep window" concepts coexist in this
+      codebase (per-block best-5min window vs. block-independent
+      30min/>25%-asleep qualifying window) — don't assume which one Peleg
+      means without checking. New `window_sleep_fraction_plot.py` (window
+      *count* varies 5-17 across rats; within-window sleep fraction barely
+      varies, 83-99%) and `sleep_experiment_vs_control.py` (no detectable
+      Experiment-vs-Control difference in total sleep/window count/
+      fragmentation, p=0.57-0.83 on all three). New
+      `sleep_neural_correlation.py` (4 mode combinations × GC/S1, Spearman,
+      exploratory given n<=9 and no multiple-comparisons correction) found
+      a few p<0.05 hits that don't agree across metrics (Fano: window_diff
+      vs n_windows significant in GC only; FR: block1-to-7 vs total_sleep
+      significant in S1 only) — treat as exploratory, not yet a consistent
+      story. **Two real bugs found and fixed**, now standing patterns: (1)
+      positional `zip(RAT_COLORS, filtered_rat_list)` silently mislabels
+      colors once any rat is filtered — always build
+      `dict(zip(RAT_KEYS, RAT_COLORS))` once and index by name (see
+      `feedback_positional_zip_colors` memory); (2) a legend built from only
+      one panel's handles silently drops a rat present only in the other
+      panel — always take the union of both panels' legend handles.
+- [x] **2026-11-25 session — Experiment vs Control group-trend plot,
+      Anan's normality-gated ANOVA/Kruskal-Wallis, a real Block-1 bug,
+      folder cleanup, common-window sleep %.** New
+      `plot_metric_group_trend.py` (one line per group, mean±SEM across
+      that group's rats, not per rat — includes every rat regardless of
+      unit count via a new `min_units=1` option on `load_region_rows()`).
+      New `group_trend_stats.py` implementing Anan's exact instruction:
+      Shapiro-Wilk gate on pooled model residuals → proper two-way
+      **repeated-measures (mixed) ANOVA** via `pingouin` if normal (newly
+      `pip install`ed into `np_analysis`), else per-block Kruskal-Wallis.
+      With all 10 rats included, normality failed for both regions on all 3
+      metrics, so Kruskal-Wallis is the test actually used everywhere.
+      **Real bug found and fixed: Block 1 is always exactly 100% by
+      construction** (it's the normalization anchor) — comparing groups
+      there is structurally meaningless and crashed Kruskal-Wallis outright
+      for CV ("All numbers are identical"); fixed by starting every
+      per-block group-comparison test at Block 2, not Block 1 — **never
+      include Block 1 in a group-comparison test again** (see
+      `feedback_block1_baseline_trivial` memory). Cleaned up all 3 metric
+      folders back to one PNG each (`<Metric>_GroupTrend_Normalized.png`) +
+      the xlsx — nothing lost, just decluttered. New
+      `sleep_pct_common_window.py`: found MS24's scored data starts 0.95h
+      after 9AM and MS25's ends at 17.15h instead of 24h (its continuation
+      segment was never buzcode-scored and its raw data isn't currently
+      reachable on disk) — **common 16.20h window (hours 0.95-17.15 since
+      each rat's own 9AM) is now the standing cross-rat sleep-comparison
+      window**, used by every sleep script built afterward. Result: 50.5%
+      asleep (Experiment, n=7) vs 48.4% (Control, n=3), not tested (n too
+      small) — MS24/MS25 are the two rats pulling the Experiment mean up.
+- [x] **CTA Aversion Index, 2026-11-25 to 2026-11-29** (see
+      `project_cta_aversion_index_2026_11` memory for full detail). Started
+      from a request for raw drinking volumes (`drinking_volumes.py`, all
+      11 rats, Hab3/Training/Test-Ext/Final days). Found the lab's own
+      **published Aversion Index formula** (Gerbi, Rahamim, Arieli, Worcel &
+      Moran 2026, *Frontiers in Behavioral Neuroscience*, Eq. 2):
+      **AI = 1 - (PostCTA/PreCTA)**, PreCTA = Day 4 pre-LiCl sucrose,
+      PostCTA = Day 5 post-LiCl test — implemented in
+      `sucrose_before_after_licl.py`. All 11 rats drank less sucrose
+      immediately post-LiCl than pre-LiCl, no exceptions (~14%-99%
+      reduction). **Found MS23's Experiment/Control group is genuinely
+      unassigned in the lab's own records** — added to "Blocked/external"
+      above. **Sleep-vs-AI correlation (`plot_sleep_vs_aversion.py`): null
+      in both groups** (Experiment n=7: r=-0.08, p=0.86; Control n=3:
+      r=-0.68, p=0.53, too small to mean much).
+- [x] **Ground-truth sleep-epoch detection, 2026-11-29** (replaces the
+      window-size × threshold-% approach entirely; see
+      `project_sleep_epoch_detection_2026_11` and
+      `feedback_prefer_ground_truth_over_proxy` memories). New
+      `sleep_epoch_detection.py`: forward-fills `undefined` seconds, then
+      run-length-encodes the per-second is_sleep series into real
+      contiguous sleep epochs (exact start/end/duration, no window or
+      threshold choice at all). MS09's whole recording: 658 epochs, mean
+      3.25min, **longest single epoch only 28.48min** — confirms rodent
+      sleep here is genuinely this fragmented, not a data-quality artifact.
+      `sleep_epochs_all_rats.py` ran this over all 10 rats on the common
+      16.20h window — **MS24 stood out as a clear outlier** (61.5% of
+      window asleep, max epoch 37.32min, 2 epochs ≥30min, nobody else has
+      any) — this is what led directly to finding the MS24/MS25 bug below.
+      `plot_sleep_epoch_distribution.py` (per-rat epoch-duration
+      histograms, fraction-of-that-rat's-own-epochs so counts are
+      comparable) showed MS20/MS18/MS21 as most peaked (short epochs
+      dominate) and MS22/MS24 as flattest (genuinely less fragmented, not
+      just more total sleep). Deleted mid-thread (not explicitly asked, flagged
+      to Peleg, not yet restored): `sleep_window_matrix.py`.
+- [x] **Shared sleep-timing pattern, 2026-11-29** (see
+      `project_sleep_timing_pattern_2026_11` memory). New
+      `sleep_timing_common_pattern.py`: re-expresses each rat's per-second
+      sleep series on an "hours since LiCl" axis (LiCl lands 1.25-1.98h
+      since 9AM per rat, confirmed empirically — not a shared wall-clock
+      moment), bins into 15min, averages across rats. **Result: a real,
+      shared ~2-3h oscillating (ultradian-like) pattern** in fraction-asleep,
+      rising from ~0 right after LiCl to repeated peaks/troughs out to
+      14-16h — but **Experiment and Control group means track each other
+      almost exactly** throughout. Clean negative/clarifying result: sleep
+      *timing* is a shared physiological rhythm, not CTA/LiCl-driven —
+      whatever distinguishes the groups (if anything) has to be in sleep
+      amount or fragmentation instead, not timing.
+- [x] **MS24/MS25 sleep-scoring bug found and fixed, 2026-12-01** (found
+      while investigating why MS24 was such a sleep outlier above; see
+      `project_ms24_ms25_sleep_scoring_bug_2026_12` memory). Root cause:
+      `ANIMALS['MS24_CTAtoExt']` and `ANIMALS['MS25']` in
+      `MS_buzcode_analysis.py` were still pointing at the **stale,
+      pre-video-correction** `.SleepState.states.mat` files, not this
+      project's own already-documented final/accepted result — unlike
+      every other video-corrected rat, these two never got a dedicated
+      `_videocorr` key. Fixed both paths (now with an inline comment
+      documenting the bug). Effect: REM was "stealing" time from WAKE —
+      MS24's measured total sleep dropped from 60.6% to the correct 51.0%,
+      MS25's from 54.6% to 47.5% (NREM identical either way, confirming the
+      bug was pure REM misclassification, not a broader scoring problem).
+      MS24 is no longer a dramatic outlier after the fix (still a bit
+      elevated: 55.3% of the common window, 0 epochs ≥30min). **Full
+      cascading recompute done, same session**: every sleep-dependent
+      output in the project (`sleep_pct_common_window.py`,
+      `plot_sleep_vs_aversion.py`, `sleep_epochs_all_rats.py`,
+      `plot_sleep_epoch_distribution.py`, `sleep_timing_common_pattern.py`,
+      `sleep_experiment_vs_control.py`, `window_sleep_fraction_plot.py`,
+      the "Sleep Experiment"/"Sleep Control" sheets and Window-Compare
+      Wilcoxon/Pairs sheets in all 3 `<Metric>Total.xlsx` files, and every
+      Window Diff Trajectory) was rerun and resaved. **Not affected and
+      deliberately not touched**: the main `<Metric>_GroupTrend_Normalized.png`
+      plots/sheets, which use a fixed pre-block window with no sleep-state
+      dependency at all. Lesson for next time a `<Metric>Total.xlsx`-writing
+      script is run on a rat subset for speed: its rat-list argument
+      subsets which rats get *computed*, not which rats' rows get
+      *preserved* in a rebuilt sheet — run the full cohort for a targeted
+      fix unless the goal is actually to shrink the sheet.
+- [x] **Firing rate after waking from a real sleep epoch, 2026-12-01** —
+      the most direct existing test of this project's core hypothesis
+      question so far. New `fr_after_sleep_epoch.py`: for each rat, takes
+      every qualifying sleep epoch (`find_sleep_epochs()`, default
+      threshold configurable via `--epoch-min`) and measures GC/S1 firing
+      rate in the 1 minute immediately after its end (the wake-up moment),
+      as % change from that region's Block 1 baseline. Split into
+      `compute()` (only part touching raw spike arrays) and
+      `plot_from_saved()` (reads back the saved per-epoch xlsx) — see
+      `feedback_never_reload_spikes_for_presentation` memory for why this
+      split matters. New `fr_after_sleep_epoch_combined.py`: one line per
+      rat per region, x-axis = epoch index (0 = Block 1 baseline, 1/2/3...
+      = that rat's chronological qualifying epochs — not real time, since
+      epochs land at different real hours per rat). **Run for all 10 rats**,
+      per-rat + combined PNGs and xlsx saved to
+      `Z:\Peleg\CrossRatAnalysis\`. **Not yet done: an actual cross-rat
+      statistical read of the result** — see "Ready to start" above.
+- [x] **2026-12-07: committed and pushed the whole 2026-11-09 → 2026-12-01
+      backlog above** (14 files: the MS24/MS25 fix plus every new script
+      listed in the entries above) — it had accumulated uncommitted/
+      untracked across several sessions. `main` is caught up with the
+      working tree as of this update.
