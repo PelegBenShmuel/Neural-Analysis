@@ -60,9 +60,11 @@ METRIC_CONFIG = {
 }
 
 
-def load_region_rows(metric_cfg, region):
+def load_region_rows(metric_cfg, region, min_units=MIN_UNITS_TO_DISPLAY):
     """Returns {rat: {'group': ..., 'blocks': [[block1 vals], ..., [block7 vals]]}},
-    rats with fewer than MIN_UNITS_TO_DISPLAY units in this region dropped."""
+    rats with fewer than min_units units in this region dropped (default
+    MIN_UNITS_TO_DISPLAY; pass min_units=1 to include every rat with at
+    least one unit, regardless of count)."""
     xlsx_path = f"{metric_cfg['xlsx_dir']}/{metric_cfg['xlsx_name']}"
     wb = openpyxl.load_workbook(xlsx_path, data_only=True)
     block_fields = [f"block{i}{metric_cfg['col_suffix']}" for i in range(1, 8)]
@@ -88,11 +90,11 @@ def load_region_rows(metric_cfg, region):
                 if val not in (None, ""):
                     entry['blocks'][i].append(val)
 
-    excluded = [rat for rat, n in unit_counts.items() if n < MIN_UNITS_TO_DISPLAY]
+    excluded = [rat for rat, n in unit_counts.items() if n < min_units]
     if excluded:
-        print(f"Excluding from display (<{MIN_UNITS_TO_DISPLAY} {region} units): "
+        print(f"Excluding from display (<{min_units} {region} units): "
               f"{', '.join(f'{r} (n={unit_counts[r]})' for r in sorted(excluded))}")
-    return {rat: entry for rat, entry in by_rat.items() if unit_counts[rat] >= MIN_UNITS_TO_DISPLAY}
+    return {rat: entry for rat, entry in by_rat.items() if unit_counts[rat] >= min_units}
 
 
 def main():

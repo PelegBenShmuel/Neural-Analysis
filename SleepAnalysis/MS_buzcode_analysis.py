@@ -348,7 +348,20 @@ ANIMALS = {
     ),
     'MS24_CTAtoExt': dict(
         session   = 'MS24_CTAtoExt',
-        mat_file  = '/media/anan/diskh2/MS24/MS24_CTAtoExt/MS24_CTAtoExt.SleepState.states.mat',
+        # FIXED 2026-12-01: was pointing at the stale auto-threshold,
+        # pre-video-correction file (REM 12.4%, WAKE 37.0%) -- this project's
+        # own documented final decision (project_buzcode_all_rats_2026_09
+        # memory, "MS24_CTAtoExt finalized 2026-10-06") is the mean+1SD
+        # (THthresh=0.4826) + video-corrected result (REM 2.8%, WAKE 46.6%,
+        # NREM identical at 48.2% either way), confirmed to exactly match
+        # both this file and its NAS mirror at
+        # Z:\Peleg\MS24\MS24_CTAtoExt_Buzaki_results\. The stale version was
+        # silently inflating MS24's measured total sleep (NREM+REM) by ~9.6
+        # percentage points (60.6% vs the correct 51.0%) purely from
+        # movement mislabeled as REM -- this is what made MS24 look like
+        # such an extreme sleep outlier in the 2026-11-29/12-01 epoch
+        # analyses (see project_sleep_epoch_detection_2026_11 memory).
+        mat_file  = '/media/anan/diskh2/MS24/MS24_CTAtoExt_manualTH/MS24_CTAtoExt_manualTH_videocorr.SleepState.states.mat',
         lfp_mat   = '/media/anan/diskh2/MS24/MS24_CTAtoExt/MS24_CTAtoExt.SleepScoreLFP.LFP.mat',
         mov_file  = f'{NAS_PELEG}/MS24/MS_24_Raw_Data/MS24_CTAtoExt_VideoMovement.npy',
         sync_file = f'{NAS_PELEG}/MS24/MS_24_Raw_Data/MS24_CTAtoExt_g0_tcat.nidq.xd_0_7_0_corr.txt',
@@ -403,7 +416,16 @@ ANIMALS = {
     ),
     'MS25': dict(
         session   = 'MS25_hab3toExt',
-        mat_file  = '/media/anan/diskh2/MS25/MS25_hab3toExt/MS25_hab3toExt.SleepState.states.mat',
+        # FIXED 2026-12-01: same stale-pointer bug as MS24_CTAtoExt (see its
+        # entry above) -- was pointing at the plain, pre-video-correction
+        # file (REM 8.6%, WAKE 42.7%). Project's own documented final
+        # decision (project_buzcode_all_rats_2026_09 memory, "MS25
+        # finalized as mean+1SD+video-corr") is REM 1.5%, WAKE 49.8%, NREM
+        # identical at 46.0% either way -- confirmed exact match. Stale
+        # version inflated MS25's measured total sleep by ~7.1 points
+        # (54.6% vs correct 47.5%), the second-largest sleep "outlier" in
+        # the 2026-11-29/12-01 epoch analyses after MS24.
+        mat_file  = '/media/anan/diskh2/MS25/MS25_hab3toExt_manualTH/MS25_manualTH_videocorr.SleepState.states.mat',
         lfp_mat   = '/media/anan/diskh2/MS25/MS25_hab3toExt/MS25_hab3toExt.SleepScoreLFP.LFP.mat',
         mov_file  = f'{NAS_PELEG}/MS25/MS_25_Raw_Data/MS25_VideoMovement.npy',
         sync_file = f'{NAS_PELEG}/MS25/MS_25_Raw_Data/MS25_hab3toExt_g0_tcat.nidq.xd_0_7_0_corr.txt',
@@ -795,6 +817,21 @@ def load_spike_sorted_data(cfg):
     all_events = np.sort(np.concatenate(list(events_by_taste.values())))
 
     return spike_times_samples, spike_clusters, sample_rate, good_clusters, events_by_taste, all_events
+
+
+def load_taste_events_only(cfg):
+    """Just `events_by_taste`/`all_events` from load_spike_sorted_data above,
+    WITHOUT touching spike_times.npy/spike_clusters.npy (the slow part --
+    those can be hundreds of millions of samples for a ~73h recording).
+    Added 2026-12-01 because block timing (derive_training_blocks, Block 1's
+    own start time, etc.) never needs spike data at all, but every caller
+    was going through the full load_spike_sorted_data anyway -- Peleg caught
+    a case where a pure plotting tweak (no new spike-level computation)
+    still re-triggered a full, slow spike reload just to get Block 1's
+    timestamp. Use this instead whenever only block/event timing is needed."""
+    events_by_taste = {t: np.loadtxt(path) for t, path in cfg['taste_files'].items()}
+    all_events = np.sort(np.concatenate(list(events_by_taste.values())))
+    return events_by_taste, all_events
 
 
 def assign_regions(good_clusters, cfg, label_undefined=False):
